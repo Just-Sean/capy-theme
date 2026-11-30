@@ -134,7 +134,8 @@ def test_admin_offers_every_slot_and_header_heights(client, django_user_model, t
 @pytest.mark.django_db(transaction=True)
 def test_single_scheme_migration_resets_existing_themes():
     """A theme is now a single scheme, so the single-scheme migration (0019) can't
-    collapse the old two-scheme data and clears every pre-existing theme instead.
+    collapse the old two-scheme data and clears every pre-existing theme instead
+    (the schema changes then follow in 0020).
     A theme created before it (and its uploaded images, moved into a logo_main asset
     by migration 0010) is gone after migrating to the latest."""
     from django.core.files.base import ContentFile
