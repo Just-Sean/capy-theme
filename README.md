@@ -562,7 +562,11 @@ first:
   no longer switches modes, remembers a visitor's choice, or injects/applies anything
   into a page. See the [CHANGELOG](CHANGELOG.md) for the full breaking-change list. What
   a project must do:
-  - **Run `migrate`** (migration `0018`).
+  - **Run `migrate`** (through migration `0020`). **Upgrading deletes every existing
+    theme:** a theme is now a single scheme (light or dark), and the old two-scheme
+    themes can't be converted, so migration `0019` removes them all (with their
+    revisions, assignments and uploaded images). Back up first if you need them, and
+    recreate your themes after upgrading.
   - **Your templates must change.** These are gone: `{% theme_head %}`,
     `{% theme_html_attrs %}`, `{% theme_logo %}`, `{% theme_mode_toggle %}`,
     `{% theme_picker %}` (and `{% theme_mode_state %}` / `{% theme_picker_state %}`), the

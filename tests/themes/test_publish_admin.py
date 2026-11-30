@@ -206,6 +206,17 @@ def test_publishing_explains_an_invalid_draft(client, django_user_model, theme, 
     assert not ThemeRevision.objects.exists()
 
 
+def test_activate_with_a_removed_base_shows_an_error_not_a_500(admin, theme):
+    # Bug C (#307): a published theme whose daisyUI base was later removed has no
+    # scheme; activating it must explain that, not raise a NOT NULL 500.
+    publish(theme)
+    Theme.objects.filter(pk=theme.pk).update(base="not-a-real-daisyui-base")
+    response = admin.post(row_url(theme, "activate"), follow=True)
+    assert response.status_code == 200  # followed the redirect, not a 500
+    assert "no longer exists in daisyUI" in response.content.decode()
+    assert not ThemeAssignment.objects.exists()
+
+
 # The theme list's row buttons (#273)
 
 

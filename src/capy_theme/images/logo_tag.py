@@ -25,7 +25,7 @@ def logo_html(snapshot, slot, alt, attrs, marker=None):
         image = {**image, "variants": []}
     heights = _heights(snapshot)
     marker = marker or {}
-    return _picture(image, slot, alt, attrs, heights, "", lazy=False, marker=marker)
+    return _picture(image, slot, alt, attrs, heights, marker)
 
 
 def _heights(snapshot):
@@ -33,7 +33,7 @@ def _heights(snapshot):
     return {name: chosen.get(name, default) for name, (_label, default) in HEIGHTS.items()}
 
 
-def _picture(image, slot, alt, attrs, heights, mode_class, lazy, marker):
+def _picture(image, slot, alt, attrs, heights, marker):
     url = theme_storage().url
     classes = " ".join(
         c for c in ("capy-logo" if slot in HEADER_SLOTS else "", attrs.get("class", "")) if c
@@ -44,8 +44,6 @@ def _picture(image, slot, alt, attrs, heights, mode_class, lazy, marker):
     if image["width"] and image["height"]:
         img_attrs["width"] = image["width"]
         img_attrs["height"] = image["height"]
-    if lazy:
-        img_attrs["loading"] = "lazy"
     variants = image.get("variants", [])
     by_format = {}
     for variant in variants:
@@ -72,7 +70,7 @@ def _picture(image, slot, alt, attrs, heights, mode_class, lazy, marker):
         image.get("alt") or alt,
         format_html_join("", ' {}="{}"', sorted(img_attrs.items())),
     )
-    if not sources and not mode_class:
+    if not sources:
         if marker:
             img_attrs.update(marker)
             return format_html(
@@ -83,8 +81,7 @@ def _picture(image, slot, alt, attrs, heights, mode_class, lazy, marker):
             )
         return img
     return format_html(
-        "<picture{}{}>{}{}</picture>",
-        format_html(' class="{}"', mode_class) if mode_class else "",
+        "<picture{}>{}{}</picture>",
         format_html_join("", ' {}="{}"', sorted(marker.items())),
         format_html_join("", "{}", ((s,) for s in sources)),
         img,

@@ -50,13 +50,12 @@ def make_icons(snapshot):
         return
     icon = snapshot["images"]["icon"]
     light = _open(icon)
-    dark = None
     settings = snapshot["settings"].get("icon", {})
     background = settings.get("background") or None
     padding = settings.get("padding", 0) / 100
     files = {
         "favicon.ico": _ico(_square(light, 48, padding, background)),
-        "favicon.svg": _svg(light, dark, padding, background),
+        "favicon.svg": _svg(light, padding, background),
         "apple-touch-icon.png": _png(_square(light, 180, padding, background or OPAQUE_FALLBACK)),
         "icon-192.png": _png(_square(light, 192, padding, background)),
         "icon-512.png": _png(_square(light, 512, padding, background)),
@@ -122,25 +121,16 @@ def _ico(image):
     return output.getvalue()
 
 
-def _svg(light, dark, padding, background):
-    """An SVG favicon with the PNG inside; with a dark icon, it switches by itself."""
-
-    def data(image):
-        png = _png(_square(image, 64, padding, background))
-        return "data:image/png;base64," + base64.b64encode(png).decode()
-
-    parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">',
-        f'<image class="light" href="{data(light)}" width="64" height="64"/>',
-    ]
-    if dark is not None:
-        parts += [
-            "<style>.dark{display:none}@media (prefers-color-scheme: dark)"
-            "{.light{display:none}.dark{display:inline}}</style>",
-            f'<image class="dark" href="{data(dark)}" width="64" height="64"/>',
-        ]
-    parts.append("</svg>")
-    return "".join(parts).encode()
+def _svg(light, padding, background):
+    """An SVG favicon with the PNG inside. A theme is a single scheme, so there's
+    one icon (no dark-mode switching)."""
+    png = _png(_square(light, 64, padding, background))
+    data = "data:image/png;base64," + base64.b64encode(png).decode()
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+        f'<image href="{data}" width="64" height="64"/>'
+        "</svg>"
+    ).encode()
 
 
 def square_preview(asset, size, padding, background):

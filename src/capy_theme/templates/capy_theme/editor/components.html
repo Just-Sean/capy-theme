@@ -37,11 +37,12 @@
       <p>The published custom CSS is applied here.</p>
     {% endif %}
   </div>
-  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+  {# A theme is a single scheme, so there's one section — a full-width column, not a
+     light/dark pair (#307). #}
+  <div class="space-y-4">
     {% for mode in modes %}
-      <section data-theme="capy-{{ mode }}" aria-label="{{ mode|capfirst }} mode"
+      <section data-theme="capy-{{ mode }}" aria-label="Theme components, {{ mode }} scheme"
                class="rounded-box border border-base-300 bg-base-100 p-6 text-base-content space-y-8">
-        <h2 class="text-2xl font-bold">{{ mode|capfirst }} mode</h2>
         {% for name in sections %}{% include "capy_theme/editor/components/"|add:name|add:".html" %}{% endfor %}
       </section>
     {% endfor %}
