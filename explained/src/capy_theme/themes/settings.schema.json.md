@@ -5,12 +5,11 @@
 **Top-level keys:**
 
 - **Branding:** `site_name`, `tagline`, `logo_alt`.
-- **Mode:** `default_mode` (auto/light/dark) and `visitors_can_switch`.
-- **`colors`:** light and dark, each with the 20 daisyUI color names.
+- **`colors`:** one set of the 20 daisyUI color names. A theme is a single scheme (light or dark), so colors aren't split by mode.
 - **`shape`:** radii, sizes, border, depth, noise, with min/max limits.
 - **`fonts`:** a font ID per role.
 - **`type`:** base size, heading scale, line height, heading weight.
-- **`images`:** the chosen image ID per slot and mode.
+- **`images`:** the chosen image (ThemeAsset ID) per slot.
 - **`logo`:** header logo heights.
 - **`icon`:** the icon's background and padding.
 - **`custom_css`:** the CSS and whether it's on.

@@ -1,6 +1,6 @@
 # src/capy_theme/images/logo_tag.py
 
-**What it is:** the HTML and CSS behind `{% theme_logo %}`.
+**What it is:** the HTML and CSS for the logo `<picture>` (`logo_html`), used by the artifacts and the live-edit page.
 
 - **`logo_html(snapshot, slot, alt, attrs, marker=None)`:**
   - **header slots:** a `<picture>` with AVIF and WebP sources and a PNG or JPEG fallback, with `srcset` from the variants and `sizes` from the header heights, so the browser picks the smallest file that fits

@@ -5,7 +5,7 @@
 **What matters for capy-theme:**
 
 - `"capy_theme"` in `INSTALLED_APPS`.
-- `capy_theme.context_processors.theme` in the template context processors. This makes `{{ theme }}` available in every template: site name, tagline, logo URL, email colors, and so on.
+- No context processor is needed: a template reads the published theme with `{% theme_artifacts %}` (v2 exposes the theme as data; it doesn't inject a `{{ theme }}` variable).
 - `MEDIA_URL` / `MEDIA_ROOT` (`demo/media/`), where uploaded images and fonts are stored.
 
 **The rest:**

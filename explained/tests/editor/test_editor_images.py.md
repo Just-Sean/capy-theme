@@ -2,7 +2,7 @@
 
 **What it tests:** the live editor's images (#271): slots described like the admin, uploads chosen where they're used, editable alt text, and the draft's logos and icon shown on the page before publishing.
 
-**Code it covers:** `src/capy_theme/editor/` (`state.py`, `saving.py`, `preview.py`, `page_images.py`, `live_edit_view.py`), `{% theme_logo %}`, and the editor's image scripts
+**Code it covers:** `src/capy_theme/editor/` (`state.py`, `saving.py`, `preview.py`, `page_images.py`, `live_edit_view.py`), the logo builder (`logo_html`), and the editor's image scripts
 
 **Its 60 tests** (each name says what must hold):
 

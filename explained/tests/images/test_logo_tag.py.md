@@ -1,6 +1,6 @@
 # tests/images/test_logo_tag.py
 
-**What it tests:** Tests for {% theme_logo %} and the editor's logo choices (issue #34).
+**What it tests:** Tests for the logo `<picture>` builder (`logo_html`) and the editor's logo choices (issue #34).
 
 **Code it covers:** `src/capy_theme/images/`
 

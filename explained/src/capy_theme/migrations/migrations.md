@@ -23,5 +23,10 @@ Some are **data migrations** (`RunPython`) that move existing data along when th
 | 0013 | The `ScheduledTheme` admin view (a proxy model) |
 | 0014 | The `SiteTheme` admin view (a proxy model) |
 | 0015 | Renames `Font.licence` to `Font.license`, keeping the values (#199) |
+| 0016 | Adds validators to `Font.fallback_stack`, `Font.family` and `FontFile.unicode_range` |
+| 0017 | Points `FontFile.file`, `ThemeAsset.original` and `ThemeAssetVariant.file` at capy-theme's own storage backend |
+| 0018 | Rewords the `Theme.offered_to_visitors` help text |
+| 0019 | Deletes every theme to make way for single-scheme themes (data migration): a theme is now one scheme, so the old two-scheme data no longer fits; the delete cascades to revisions, assignments and uploaded images. Pre-release, so no real theme is lost. Split from 0020 so the cascade commits before the schema changes (PostgreSQL pending-trigger rule) |
+| 0020 | The single-scheme schema change: drops `Theme.light_base`/`dark_base` for one `base`, removes `ThemeAsset.mode`, adds `ThemeAssignment.scheme`, and swaps the per-site default-assignment constraint for a per-site, per-scheme one |
 
 `__init__.py` (empty) makes the folder a package. `__pycache__/` is a build artifact.

@@ -2,7 +2,7 @@
 
 **The heart of the app:** what a theme is, how it's published, and which theme a page shows.
 
-**The key idea:** a `Theme` row is the **draft**. Editing changes only the draft. **Publishing** copies the draft's whole look into a frozen, numbered `ThemeRevision`, and pages always use the theme's live revision. The live theme is chosen by **assignments**: a default, per-domain ones, and scheduled ones. A visitor may override it with an offered theme.
+**The key idea:** a `Theme` row is the **draft**. Editing changes only the draft. **Publishing** copies the draft's whole look into a frozen, numbered `ThemeRevision`, and pages always use the theme's live revision. The live theme is chosen by **assignments**: a per-scheme default, per-domain ones, and scheduled ones. A theme is the default for its own scheme (light or dark) only.
 
 | File | Job |
 | --- | --- |
@@ -11,8 +11,6 @@
 | `validation.py` + `settings.schema.json` | Checking a theme's settings against a JSON Schema |
 | `publishing.py` | `publish()`: draft → new live revision |
 | `history.py` | Comparing two revisions; restoring an old one |
-| `active.py` | Which theme is live for a request, cached |
-| `mode.py` | Light / dark / auto: the cookie, the head script, browser-color tags |
+| `active.py` | Which theme is live for a request, cached; `activate()` and the single-scheme default invariants |
 | `branding.py` | The published site name, tagline and logo |
-| `views.py` | The two visitor URLs: set mode, choose theme |
 | `signals.py` | Clear the cache when themes change |

@@ -2,7 +2,7 @@
 
 **What it is:** shows the draft's logos and icon on the page while the editor is open (#271).
 
-- **Logos:** `{% theme_logo %}` marks each logo for editors with `data-capy-logo-slot` (and the attributes the template gave it). This script swaps them for the draft's, in light and dark. Where the draft has no logo, it shows the site name.
+- **Logos:** the logo builder (`logo_html`) marks each logo for editors with `data-capy-logo-slot` (and the attributes it was given). This script swaps them for the draft's. Where the draft has no logo, it shows the site name.
 - **Only safe attributes are copied:** a page could hold a forged marker (e.g. in content its users wrote), so only `<img>`, `<picture>` and `<span>` markers for a real logo slot count, and only `class`, `title` and `aria-*` attributes with text values are copied onto the draft's logo. Event handlers, `style`, `src`, `id`, `data-*` and the rest are left off the preview (they still show on the published logo). Nodes are built, never parsed from HTML.
 - **Only while the editor is shown:** a preview that arrives after closing is ignored.
 - **Icon:** it points the browser tab icon at the draft's icon, adding an icon link if the page has none.

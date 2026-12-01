@@ -22,6 +22,6 @@ Most slots have light and dark versions. Images are uploaded and chosen where th
 | `svg.py` + `svg_allowlist.json` | Sanitizing SVGs |
 | `logos.py` | Logo slots, fallbacks, copying chosen images into revisions |
 | `variants.py` | Smaller copies of header logos (AVIF, WebP, PNG/JPEG) |
-| `logo_tag.py` | The HTML and CSS for `{% theme_logo %}` |
+| `logo_tag.py` | The HTML and CSS for the logo `<picture>` (`logo_html`, `logo_css`) |
 | `icons.py` + `icons.json` | Every favicon and app icon from one square image |
 | `sharing.py` | The 1200 × 630 sharing image |

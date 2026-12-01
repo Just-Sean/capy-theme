@@ -1,17 +1,12 @@
 # src/capy_theme/templatetags/capy_theme.py
 
-**What it is:** every template tag a project uses. This is how capy-theme gets onto a project's pages.
+**What it is:** the template tags a project uses to read the active theme's **data**. capy-theme exposes data; it does not render UI or apply the theme to the page. A consumer links the stylesheet and builds its own chrome from the data. Load them with `{% load capy_theme %}`.
 
-| Tag | Where | Outputs |
+| Tag / filter | Where | Gives |
 | --- | --- | --- |
-| `{% theme_html_attrs %}` | inside `<html ...>` | `data-theme="capy-light"` or `"capy-dark"` when a mode is forced |
-| `{% theme_head %}` | inside `<head>` | font preloads, external font stylesheets, the theme stylesheet, custom CSS, browser-color tags, icons, the light/dark script (with the CSP nonce if Django's CSP is on), and the live editor for staff |
-| `{% theme_logo slot="main" %}` | anywhere | the logo `<picture>`, or the site name if there's no logo; extra attributes go on the image. For staff who can edit, each element also says which slot it is, so the live editor can show the draft's logo there (#271); visitors get the same HTML as always |
-| `{% theme_mode_toggle %}` | anywhere | Light / Dark / Auto buttons, if the theme allows switching |
-| `{% theme_picker %}` | anywhere | links to choose an offered theme, or nothing if none are offered |
-| `{% theme_artifacts as a %}` | anywhere | `get_artifacts()` for the template |
-| `capy_get` filter | anywhere | looks up a dict key held in a variable |
+| `{% theme_artifacts as a %}` | anywhere | the active theme's artifacts (`get_artifacts()`), e.g. `{{ a.stylesheet_url }}` or `{{ a.logos.logo_email.url }}`; `None` if no theme is published. URLs are absolute |
+| `{% theme_catalog as themes %}` | anywhere | the available themes as data, for a consumer to render its own picker — each is `{slug, name, scheme, default, swatch, background, assets_url, stylesheet_url}`; the same data as `/theme/themes.json`, an empty list when nothing is published |
+| `{% theme_assets "ocean" as assets %}` | anywhere | one theme's assets by slug (or `"default"`), same shape as `{% theme_artifacts %}`; `None` for an unknown, unpublished or not-offered theme |
+| `capy_get` filter | anywhere | looks up a dict value by a variable key, e.g. `{{ swatches\|capy_get:mode }}` (and for keys with dots, `{{ a.icons\|capy_get:"icon-192.png" }}`) |
 
-Every tag outputs nothing (or just the editor) when no theme is published, so a fresh install doesn't break pages.
-
-**About the CSP nonce:** Django's nonce counts as "false" until something reads it. The code checks `is not None` rather than its truth, so the nonce is always included.
+`{% theme_artifacts %}` and `{% theme_assets %}` return `None` when no theme is published, and `{% theme_catalog %}` returns an empty list, so a fresh install doesn't break pages.

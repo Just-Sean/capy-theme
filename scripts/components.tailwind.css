@@ -15,7 +15,5 @@
 @source "../src/capy_theme/templates/capy_theme/editor/components";
 @source "../src/capy_theme/templates/capy_theme/editor/live_edit.html";
 @source "../src/capy_theme/templates/capy_theme/editor/live_edit_components.html";
-@source "../src/capy_theme/templates/capy_theme/mode_toggle.html";
-@source "../src/capy_theme/templates/capy_theme/theme_picker.html";
 
 @plugin "../demo/tailwind/daisyui.mjs";
