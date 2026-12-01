@@ -3,7 +3,7 @@
 **The live edit page** (`/theme/live-edit/`, issue #229). It's a whole page of its own and doesn't extend the project's base template.
 
 - **Preview scheme:** a theme is a single scheme (light or dark), so `<html>` carries `data-theme="capy-<scheme>"` to preview the theme in its own scheme. `editor/controls/core.js` updates it if the base is changed, so switching a light base for a dark one re-themes the page. There's no light/dark/auto toggle (it would be meaningless for a single-scheme theme).
-- **Stylesheets:** capy-theme's bundled daisyUI stylesheet (`editor/components.css`), then `{% theme_head %}`, which adds the theme's stylesheet and, for editors, the live editor.
+- **Stylesheets and editor:** capy-theme's bundled daisyUI stylesheet (`editor/components.css`), then the editing theme's published stylesheet (`stylesheet_url`) and its external font stylesheets, then the editor mount (`include "capy_theme/editor/mount.html"`). No public tags, so stripping them doesn't touch the editor; the editor injects the draft CSS over the top.
 - **Title and heading:** both name the theme being edited. The heading is screen-reader only.
 - **Skip link:** a "Skip to the components" link that shows when focused.
 - **Header** (it wraps on narrow screens):

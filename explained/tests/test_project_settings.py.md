@@ -7,10 +7,10 @@
 - **One test per setting, showing it really changes behavior:**
   - built-in themes
   - cache seconds
-  - API mode
-  - visitor themes
+  - API mode (plain Django vs DRF)
   - custom CSS
   - editor button
-  - font size limit, image size limit, import size limit
+  - the font limits (size, unpacked size, memory, time)
+  - image size limit, image pixel limit, import size limit, import file count
   - the three animation limits
 - The animation limits must be positive whole numbers (0, None and text are configuration errors).

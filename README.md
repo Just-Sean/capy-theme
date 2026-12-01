@@ -541,7 +541,7 @@ Every command in one place. Details are in the linked pages.
 
 | Page | About |
 | --- | --- |
-| [docs/themes.md](docs/themes.md) | Theme settings, the admin page, branding, drafts and publishing, the live theme, scheduling, the visitor theme picker, multiple sites, light and dark mode, permissions, export and import |
+| [docs/themes.md](docs/themes.md) | Theme settings, the admin page, branding, drafts and publishing, the live theme, scheduling, multiple sites, a theme's scheme (light or dark) and per-scheme defaults, permissions, export and import |
 | [docs/colors-and-css.md](docs/colors-and-css.md) | Colors and contrast, address-bar/focus/email colors, type scale, shape, accessibility settings, the theme stylesheet, custom CSS |
 | [docs/fonts.md](docs/fonts.md) | The font library: system stacks, bundled fonts, uploads, Google Fonts, external stylesheets |
 | [docs/images.md](docs/images.md) | Uploads and SVG cleaning, logo slots, icons, the sharing image, backgrounds |
@@ -590,8 +590,8 @@ first:
     and a published revision keeps pointing at the copies it was published with,
     so a copy that's gone (e.g. an animated logo's old still copy) shows as a
     broken image until the theme is published again.
-  - **Rename any theme whose slug is `default`** in the admin: that slug is now
-    reserved for the visitor theme picker's "Site default", and a theme using it
+  - **Rename any theme whose slug is `default`** in the admin: that slug is
+    reserved for the "Site default" alias, and a theme using it
     can't be saved or published until it's renamed.
   - **Permissions tightened:** importing a theme that adds an external font needs
     *Can add font*; Export and Restore leave custom CSS alone for users without

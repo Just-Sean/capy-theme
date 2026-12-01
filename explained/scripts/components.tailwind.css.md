@@ -8,7 +8,6 @@
 - **`@source` lines scan only these templates:**
   - `components.html` and the `components/` sample templates
   - `live_edit.html` and `live_edit_components.html`
-  - `mode_toggle.html` and `theme_picker.html`
 - `@plugin` adds daisyUI from the demo's plugin file.
 
 The result is only loaded inside the Components view's iframe and on the live edit page, so it never affects a project's own pages.

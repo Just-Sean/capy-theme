@@ -1,13 +1,14 @@
 # src/capy_theme/artifacts/api.py
 
-**What it is:** the public, read-only **JSON API** at `/theme/api.json`, for React or Vue front ends, mobile apps and other services. It serves `get_artifacts()`.
+**What it is:** the public, read-only **JSON API** for React or Vue front ends, mobile apps and other services. It has two endpoints:
 
-- **`payload(request)`:** the data and an **ETag**, a hash of the data.
-- **`theme_api`:** the plain Django view.
-  - It's a 404 with `{"error": ...}` if nothing is published.
-  - It answers **304 Not Modified** when the client sends back a matching ETag in `If-None-Match`.
-  - Responses are cacheable for 60 seconds.
-- **`api_mode()` / `api_view()`:** picks the view once, when the URLs load, from `CAPY_THEME_API`:
+- **`/theme/themes.json`** — the themes **catalog** (the available themes as a list). Served by `theme_catalog_api` / `catalog_payload()`, which never return None; an empty catalog is `[]`.
+- **`/theme/themes/<slug>.json`** — one theme's **assets** (same shape as `build_artifacts()`; `<slug>` may be `default`). Served by `theme_assets_api` / `theme_payload()`.
+
+- Both carry an **ETag**, a hash of the data, and answer **304 Not Modified** when the client sends back a matching ETag in `If-None-Match`.
+- The assets endpoint is a 404 with `{"error": ...}` when there's no such published theme.
+- Responses are cacheable for 60 seconds; they're keyed by slug, not by a cookie, so there's no `Vary: Cookie`.
+- **`api_mode()` / `catalog_view()` / `assets_view()`:** pick the view once, when the URLs load, from `CAPY_THEME_API`:
   - `"auto"` uses DRF if the project has it
   - `"drf"` always uses DRF, and errors if DRF isn't installed
   - `"django"` always uses the plain view
