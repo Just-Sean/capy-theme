@@ -287,9 +287,9 @@ def activate(theme, site=""):
     site = site.lower()
     # A theme is the default for its own scheme only: drop any stale default it still
     # holds for the other scheme on this site, so activating can't leave two defaults.
-    ThemeAssignment.objects.filter(
-        theme=theme, site=site, starts_at=None, ends_at=None
-    ).exclude(scheme=theme.scheme).delete()
+    ThemeAssignment.objects.filter(theme=theme, site=site, starts_at=None, ends_at=None).exclude(
+        scheme=theme.scheme
+    ).delete()
     ThemeAssignment.objects.update_or_create(
         site=site,
         scheme=theme.scheme,
