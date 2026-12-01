@@ -8,7 +8,7 @@ publish_theme permission, like activating.
 from django import forms
 from django.contrib import admin
 
-from ..models import SiteTheme, Theme
+from ..models import SiteTheme, Theme, ThemeAssignment
 from .publish_permission import PublishPermissionMixin
 
 
@@ -29,6 +29,32 @@ class SiteThemeForm(forms.ModelForm):
                 "Give a domain. For every site, use Activate on the theme list."
             )
         return site
+
+    def clean(self):
+        # `scheme` follows the theme and isn't on the form, so Django skips the
+        # (site, scheme) unique-constraint check. Validate it here, so a second
+        # default for the same domain and scheme is a clear error, not a 500 (#307).
+        cleaned = super().clean()
+        theme = cleaned.get("theme")
+        site = cleaned.get("site")
+        if theme is not None and theme.scheme is None:
+            raise forms.ValidationError(
+                {"theme": "That theme's base no longer exists in daisyUI; choose another."}
+            )
+        if theme is not None and site:
+            clash = (
+                ThemeAssignment.objects.filter(
+                    site=site, scheme=theme.scheme, starts_at__isnull=True, ends_at__isnull=True
+                )
+                .exclude(pk=self.instance.pk)
+                .exists()
+            )
+            if clash:
+                raise forms.ValidationError(
+                    f"{site} already has a default {theme.scheme} theme. "
+                    "Change or remove that one first."
+                )
+        return cleaned
 
 
 @admin.register(SiteTheme)

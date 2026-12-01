@@ -22,6 +22,16 @@ a consumer's page. A consumer links the theme stylesheet itself and builds its o
 - **Removed the visitor switching endpoints and cookies** (`set_mode`, `choose_theme`,
   `capy_theme_mode`, `capy_theme_choice`): switching is the consumer's job.
 - **Removed the `CAPY_THEME_VISITOR_THEMES` setting** (it governed visitor switching).
+- **A theme is now a single scheme** (light **or** dark), set by its base theme — not a
+  two-scheme object. Gone with it: the separate `light_base` / `dark_base` (now one
+  `base`), per-mode logos and images, `ThemeAsset.mode`, `default_mode` and
+  `visitors_can_switch`. A site now has up to two defaults — a default light theme and a
+  default dark theme — and a consumer switches between them with its own toggle.
+- **Upgrading deletes every existing theme.** The old two-scheme themes can't be
+  collapsed into one, so the migration (`0019`) removes all themes, revisions,
+  assignments and uploaded images. This is pre-release-only data; recreate your themes
+  after upgrading. (The migration is split — `0019` resets the data, `0020` changes the
+  schema — so it applies cleanly on PostgreSQL.)
 
 ### Added
 

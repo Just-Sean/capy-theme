@@ -9,7 +9,7 @@
   var el = ui.el;
 
   function baseSelect() {
-    var select = el("select", { "data-capy-base": "base", "aria-label": "base theme" });
+    var select = el("select", { "data-capy-base": "base" });
     ui.spec.bases.forEach(function (base) {
       var option = el("option", { value: base.name, text: base.name + " (" + base.scheme + ")" });
       if (base.name === ui.changes.base) option.selected = true;

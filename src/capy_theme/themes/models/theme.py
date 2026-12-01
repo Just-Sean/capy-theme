@@ -13,7 +13,7 @@ from ...images.models import ThemeAsset
 from ..catalog import builtin_scheme, builtin_values
 from ..validation import validate_base, validate_settings
 
-RESERVED_SLUG = "default"  # the visitor theme picker's "Site default"
+RESERVED_SLUG = "default"  # catalog/assets endpoints use <slug>=default for the site default
 
 
 class Theme(models.Model):
@@ -65,6 +65,11 @@ class Theme(models.Model):
             ("import_theme", "Can import themes"),
         ]
 
+    # The (site, scheme) pairs whose default assignments the last save() dropped
+    # because the theme's scheme changed (see _drop_mismatched_defaults). The admin
+    # and editor read it to tell the user. A class default so it's always readable.
+    defaults_dropped = ()
+
     def __str__(self):
         return self.name
 
@@ -73,16 +78,38 @@ class Theme(models.Model):
         # from code either.
         validate_settings(self.settings)
         self.clean()
+        adding = self._state.adding
         # Only publishing changes live_revision (it saves with update_fields).
         # An ordinary save of an existing theme leaves it alone, so a copy loaded
         # before someone published can't overwrite the live revision.
-        if not self._state.adding and kwargs.get("update_fields") is None:
+        if not adding and kwargs.get("update_fields") is None:
             kwargs["update_fields"] = [
                 field.name
                 for field in self._meta.concrete_fields
                 if not field.primary_key and field.name != "live_revision"
             ]
         super().save(*args, **kwargs)
+        self.defaults_dropped = ()
+        if not adding:
+            self._drop_mismatched_defaults()
+
+    def _drop_mismatched_defaults(self):
+        """Keep default assignments consistent with the theme's scheme.
+
+        A theme is the default for its own scheme only. When the base (and so the
+        scheme) changes, the theme's undated default assignments for the old scheme
+        no longer fit, so they're dropped — the theme stops being a default until
+        it's activated again. What was dropped is recorded on `defaults_dropped`, so
+        the admin and editor can tell the user clearly. An unknown base (no scheme)
+        is left alone: base_changes() warns and the theme can't be published anyway.
+        """
+        scheme = self.scheme
+        if scheme is None:
+            return
+        stale = list(self.assignments.filter(starts_at=None, ends_at=None).exclude(scheme=scheme))
+        if stale:
+            self.assignments.filter(pk__in=[a.pk for a in stale]).delete()
+            self.defaults_dropped = tuple((a.site, a.scheme) for a in stale)
 
     def clean(self):
         super().clean()
@@ -98,8 +125,8 @@ class Theme(models.Model):
         if image_errors:
             errors["settings"] = errors.get("settings", []) + image_errors
         if self.slug == RESERVED_SLUG:
-            # /theme/choose/default/ means the site's own theme, so visitors could
-            # never choose a theme with this slug (#254).
+            # The per-theme assets endpoint (/theme/themes/default.json) treats
+            # "default" as the site's own default theme, so no theme may use it (#254).
             errors["slug"] = [f'"{RESERVED_SLUG}" is reserved; choose another slug.']
         try:
             validate_base(self.base)

@@ -92,8 +92,6 @@
   color: #111827;
 }
 .capy-editor input[type="number"], .capy-editor select { width: 9rem; }
-.capy-editor-tabs { display: flex; gap: 0.25rem; margin-bottom: 0.5rem; }
-.capy-editor-tabs [aria-selected="true"] { background: #2563eb; border-color: #2563eb; color: #ffffff; }
 .capy-editor-color {
   display: grid;
   grid-template-columns: 1fr 2rem 8.5rem auto;

@@ -11,7 +11,14 @@ from django.views.decorators.http import require_POST
 from ..images.assets import asset_data
 from ..images.uploads import add_asset
 from ..models import Theme
-from ..themes.active import NotPublished, default_themes, not_published_message
+from ..themes.active import (
+    NotPublished,
+    UnknownBase,
+    default_dropped_message,
+    default_themes,
+    not_published_message,
+    unknown_base_message,
+)
 from ..themes.publishing import (
     NOTE_MAX,
     NOTHING_TO_PUBLISH,
@@ -98,7 +105,13 @@ def editor_save(request, pk):
         save_draft(theme, data)
     except ValidationError as error:
         return JsonResponse({"errors": error.messages}, status=400)
-    return JsonResponse({"saved": True, "state": draft_state(theme, request.user)})
+    notices = [
+        default_dropped_message(theme, site, old_scheme)
+        for site, old_scheme in theme.defaults_dropped
+    ]
+    return JsonResponse(
+        {"saved": True, "state": draft_state(theme, request.user), "notices": notices}
+    )
 
 
 def _showing_instead(theme):
@@ -134,6 +147,8 @@ def editor_publish(request, pk):
         return JsonResponse({"errors": [NOTHING_TO_PUBLISH]}, status=409)
     except NotPublished:  # the message is built, not taken from the exception
         return JsonResponse({"errors": [not_published_message(theme)]}, status=400)
+    except UnknownBase:
+        return JsonResponse({"errors": [unknown_base_message(theme)]}, status=400)
     except ValidationError as error:
         return JsonResponse({"errors": ["Can't publish: " + " ".join(error.messages)]}, status=400)
     except IntegrityError:

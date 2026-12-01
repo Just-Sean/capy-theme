@@ -27,10 +27,13 @@ from django.views.decorators.http import require_POST
 from ..models import ThemeAssignment
 from ..themes.active import (
     NotPublished,
+    UnknownBase,
     activate,
+    default_dropped_message,
     default_theme,
     default_themes,
     not_published_message,
+    unknown_base_message,
 )
 from ..themes.publishing import (
     NOTE_MAX,
@@ -123,6 +126,8 @@ def run_publish(request, theme, activate_too, quiet=False):
         say(messages.WARNING, NOTHING_TO_PUBLISH)
     except NotPublished:
         say(messages.ERROR, not_published_message(theme))
+    except UnknownBase:
+        say(messages.ERROR, unknown_base_message(theme))
     except ValidationError as error:
         say(messages.ERROR, "Can't publish: " + " ".join(error.messages))
     except IntegrityError:
@@ -185,6 +190,8 @@ class SavePublishMixin:
         action if the page has an action form. ThemeAdmin has no change-form actions;
         adding one would need these buttons handled there too.
         """
+        for site, old_scheme in theme.defaults_dropped:
+            messages.warning(request, default_dropped_message(theme, site, old_scheme))
         asked = [name for name in (SAVE, PUBLISH, PUBLISH_ACTIVATE) if name in request.POST]
         if not asked:
             return None
@@ -333,6 +340,8 @@ class SavePublishMixin:
             activate(theme)
         except NotPublished:
             messages.error(request, not_published_message(theme))
+        except UnknownBase:
+            messages.error(request, unknown_base_message(theme))
         else:
             level, text = activated_message(theme)
             messages.add_message(request, level, text)

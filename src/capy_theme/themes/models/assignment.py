@@ -56,6 +56,13 @@ class ThemeAssignment(models.Model):
             return f"{self.theme} ({self.scheme} default)"
         return f"{self.theme} ({self.starts_at or '…'} to {self.ends_at or '…'})"
 
+    def save(self, *args, **kwargs):
+        # The scheme always follows the theme, even on a save that skips clean()
+        # (e.g. a raw objects.create()), so the stored scheme can't drift from it.
+        if self.theme_id:
+            self.scheme = self.theme.scheme
+        super().save(*args, **kwargs)
+
     @property
     def is_scheduled(self):
         return self.starts_at is not None or self.ends_at is not None

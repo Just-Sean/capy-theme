@@ -21,7 +21,11 @@
       .then(function (reply) {
         ui.build(reply.state);
         editor.applyCss(reply.state.css);
-        editor.status("Draft saved. Visitors won't see it until it's published.");
+        var message = "Draft saved. Visitors won't see it until it's published.";
+        if (reply.notices && reply.notices.length) {
+          message += " " + reply.notices.join(" ");
+        }
+        editor.status(message);
         refocus("[data-capy-save]");
         document.dispatchEvent(new CustomEvent("capy-editor:saved"));
         return reply;
@@ -54,8 +58,10 @@
       ? "Save, publish and make this the default theme? Visitors will see it (unless a theme schedule is running)."
       : "Save and publish this theme? Visitors will see it wherever it's used.";
     if (!window.confirm(question)) return;
-    (editor.isDirty() ? saveDraft() : Promise.resolve())
-      .then(function () {
+    var savedNotices = [];
+    (editor.isDirty() ? saveDraft() : Promise.resolve({}))
+      .then(function (saved) {
+        savedNotices = (saved && saved.notices) || [];
         var data = { note: note.value };
         if (activate) data.activate = true;
         return editor.post(editor.mount.getAttribute("data-publish-url"), data);
@@ -71,7 +77,8 @@
             ? " It's now the default theme, but a theme schedule is showing “" + reply.showing + "” right now."
             : " It's now the default theme.";
         }
-        editor.status(done + after);
+        // A base change may have dropped this theme as a default (#307); keep the notice.
+        editor.status((savedNotices.length ? savedNotices.join(" ") + " " : "") + done + after);
         refocus(activate && !reply.state.is_default ? "[data-capy-publish-activate]" : "[data-capy-publish]");
         document.dispatchEvent(new CustomEvent("capy-editor:saved"));
       })

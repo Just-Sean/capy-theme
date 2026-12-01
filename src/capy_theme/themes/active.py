@@ -79,6 +79,11 @@ class NotPublished(Exception):
     """Raised when activating a theme that has never been published."""
 
 
+class UnknownBase(Exception):
+    """Raised when activating a theme whose base no longer exists in daisyUI, so it
+    has no scheme to be a default for (see Theme.scheme)."""
+
+
 def default_themes(request=None):
     """The domain's default themes: ``{"light": theme or None, "dark": theme or None}``.
 
@@ -240,6 +245,24 @@ def not_published_message(theme):
     return f"Publish “{theme}” before activating it."
 
 
+def unknown_base_message(theme):
+    """What to tell someone activating a theme whose base no longer exists in daisyUI."""
+    return (
+        f"Can't activate “{theme}”: its base theme no longer exists in daisyUI, so it "
+        "has no light or dark scheme. Choose a new base and publish it first."
+    )
+
+
+def default_dropped_message(theme, site, old_scheme):
+    """Tell the user a theme stopped being a default because its scheme changed."""
+    where = site or "every site"
+    return (
+        f"“{theme}” is now a {theme.scheme} theme, so it's no longer the default "
+        f"{old_scheme} theme for {where}. Activate it again to use it as the "
+        f"{theme.scheme} default."
+    )
+
+
 def default_theme(scheme, site=""):
     """The default theme for one scheme on `site` (the undated assignment), or None.
     Read from the database."""
@@ -259,8 +282,16 @@ def activate(theme, site=""):
     """
     if theme.live_revision_id is None:
         raise NotPublished(not_published_message(theme))
+    if theme.scheme is None:
+        raise UnknownBase(unknown_base_message(theme))
+    site = site.lower()
+    # A theme is the default for its own scheme only: drop any stale default it still
+    # holds for the other scheme on this site, so activating can't leave two defaults.
+    ThemeAssignment.objects.filter(theme=theme, site=site, starts_at=None, ends_at=None).exclude(
+        scheme=theme.scheme
+    ).delete()
     ThemeAssignment.objects.update_or_create(
-        site=site.lower(),
+        site=site,
         scheme=theme.scheme,
         starts_at=None,
         ends_at=None,
@@ -271,7 +302,7 @@ def activate(theme, site=""):
         "Activated theme %r as the %s default for %s.",
         theme.slug,
         theme.scheme,
-        site.lower() or "every site",
+        site or "every site",
     )
 
 
