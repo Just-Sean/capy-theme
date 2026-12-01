@@ -1,4 +1,4 @@
-"""Logo slots: which image each slot and mode uses, with fallbacks."""
+"""Logo slots: which image each slot uses, with fallbacks."""
 
 LOGO_SLOTS = (
     "logo_main",
